@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>House Sale Break-Even Calculator</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <h1>🏠 House Sale Break-Even Calculator</h1>
+
+    <div class="section">
+        <h2>Mortgage & House Details</h2>
+        <div class="form-group">
+            <label for="originalMortgage">Original Mortgage Amount ($)</label>
+            <input type="number" id="originalMortgage" placeholder="e.g., 300000" min="0" step="1000">
+        </div>
+        <div class="form-group">
+            <label for="currentMortgage">Current Mortgage Balance ($)</label>
+            <input type="number" id="currentMortgage" placeholder="e.g., 250000" min="0" step="1000">
+        </div>
+        <div class="form-group">
+            <label for="closingCosts">Closing Costs Paid at Purchase ($)</label>
+            <input type="number" id="closingCosts" placeholder="e.g., 10000" min="0" step="100">
+        </div>
+        <div class="form-group">
+            <label for="currentValue">Current House Value ($)</label>
+            <input type="number" id="currentValue" placeholder="e.g., 350000" min="0" step="1000">
+            <p class="info-text">10% will be deducted for realtor fees and selling costs</p>
+        </div>
+        <div class="form-group">
+            <label for="appreciation">Annual House Price Appreciation (%) - Optional</label>
+            <input type="number" id="appreciation" placeholder="e.g., 2" min="-10" max="20" step="0.1">
+            <p class="info-text">Used to project future break-even timeline</p>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Yearly Payments Comparison</h2>
+        <p class="info-text">Add each year you've owned the house. Enter your monthly mortgage payment and what rent would have cost.</p>
+        
+        <div id="yearsContainer">
+            <!-- Year sections will be added here -->
+        </div>
+
+        <div class="button-row">
+            <button class="btn btn-primary" onclick="addYear()">+ Add Year</button>
+        </div>
+    </div>
+
+    <div class="section">
+        <button class="btn btn-calculate" onclick="calculate()">Calculate Break-Even</button>
+    </div>
+
+    <div id="result" class="section">
+        <h2 id="resultTitle"></h2>
+        <div class="result-amount" id="resultAmount"></div>
+        <p id="resultDescription"></p>
+        
+        <div class="result-breakdown">
+            <h3>Breakdown</h3>
+            <div class="breakdown-item">
+                <span class="breakdown-label">Total Mortgage Payments Made</span>
+                <span class="breakdown-value" id="totalPayments"></span>
+            </div>
+            <div class="breakdown-item">
+                <span class="breakdown-label">Total Rent You Would Have Paid</span>
+                <span class="breakdown-value" id="totalRent"></span>
+            </div>
+            <div class="breakdown-item">
+                <span class="breakdown-label">Extra Housing Cost (Mortgage − Rent)</span>
+                <span class="breakdown-value" id="extraHousingCost"></span>
+            </div>
+            <div class="breakdown-item">
+                <span class="breakdown-label">Closing Costs Paid</span>
+                <span class="breakdown-value" id="closingCostsPaid"></span>
+            </div>
+            <div class="breakdown-item">
+                <span class="breakdown-label">Total Cost of Ownership</span>
+                <span class="breakdown-value" id="totalOwnershipCost"></span>
+            </div>
+            <div class="breakdown-item">
+                <span class="breakdown-label">Sale Price (Current Value)</span>
+                <span class="breakdown-value" id="salePrice"></span>
+            </div>
+            <div class="breakdown-item">
+                <span class="breakdown-label">Selling Costs (10%)</span>
+                <span class="breakdown-value" id="sellingCosts"></span>
+            </div>
+            <div class="breakdown-item">
+                <span class="breakdown-label">Net Sale Proceeds</span>
+                <span class="breakdown-value" id="netProceeds"></span>
+            </div>
+            <div class="breakdown-item">
+                <span class="breakdown-label">Mortgage Payoff</span>
+                <span class="breakdown-value" id="mortgagePayoff"></span>
+            </div>
+            <div class="breakdown-item">
+                <span class="breakdown-label">Cash from Sale</span>
+                <span class="breakdown-value" id="cashFromSale"></span>
+            </div>
+        </div>
+
+        <div id="projectionSection" class="result-breakdown" style="display: none;">
+            <h3>Future Projection</h3>
+            <p id="projectionText"></p>
+            <div class="breakdown-item">
+                <span class="breakdown-label">Annual Principal Paydown Rate</span>
+                <span class="breakdown-value" id="annualPaydown"></span>
+            </div>
+            <div class="breakdown-item">
+                <span class="breakdown-label">Annual House Appreciation</span>
+                <span class="breakdown-value" id="annualAppreciation"></span>
+            </div>
+            <div class="breakdown-item">
+                <span class="breakdown-label">Ongoing Extra Housing Cost/Year</span>
+                <span class="breakdown-value" id="ongoingCost"></span>
+            </div>
+            <div class="breakdown-item">
+                <span class="breakdown-label">Projected House Value at Break-Even</span>
+                <span class="breakdown-value" id="projectedValue"></span>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
