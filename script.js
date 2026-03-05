@@ -19,6 +19,10 @@ function addYear() {
                 <label for="rent-${yearCount}">Monthly Rent Alternative ($)</label>
                 <input type="number" id="rent-${yearCount}" placeholder="e.g., 1500" min="0" step="10">
             </div>
+            <div class="form-group">
+                <label for="taxrefund-${yearCount}">Tax Refund from Homeownership ($)</label>
+                <input type="number" id="taxrefund-${yearCount}" placeholder="e.g., 2000" min="0" step="100">
+            </div>
         </div>
     `;
     
@@ -63,25 +67,31 @@ function calculate() {
     const yearSections = document.querySelectorAll('#yearsContainer .year-section');
     let totalMortgagePayments = 0;
     let totalRentPayments = 0;
+    let totalTaxRefunds = 0;
     let extraHousingCost = 0;
     let lastMonthlyPayment = 0;
     let lastMonthlyRent = 0;
+    let lastTaxRefund = 0;
 
     yearSections.forEach((section) => {
         const paymentInput = section.querySelector('input[id^="payment-"]');
         const rentInput = section.querySelector('input[id^="rent-"]');
+        const taxRefundInput = section.querySelector('input[id^="taxrefund-"]');
         
         const monthlyPayment = parseFloat(paymentInput.value) || 0;
         const monthlyRent = parseFloat(rentInput.value) || 0;
+        const taxRefund = parseFloat(taxRefundInput.value) || 0;
         
         totalMortgagePayments += monthlyPayment * 12;
         totalRentPayments += monthlyRent * 12;
-        // Extra cost is what you paid above what rent would have been
-        extraHousingCost += (monthlyPayment - monthlyRent) * 12;
+        totalTaxRefunds += taxRefund;
+        // Extra cost is what you paid above what rent would have been, minus tax benefits
+        extraHousingCost += (monthlyPayment - monthlyRent) * 12 - taxRefund;
         
         // Track last year's values for projection
         lastMonthlyPayment = monthlyPayment;
         lastMonthlyRent = monthlyRent;
+        lastTaxRefund = taxRefund;
     });
     
     const yearsOwned = yearSections.length;
@@ -125,6 +135,7 @@ function calculate() {
     // Update breakdown
     document.getElementById('totalPayments').textContent = formatCurrency(totalMortgagePayments);
     document.getElementById('totalRent').textContent = formatCurrency(totalRentPayments);
+    document.getElementById('totalTaxRefunds').textContent = formatCurrency(totalTaxRefunds);
     document.getElementById('extraHousingCost').textContent = formatCurrency(extraHousingCost);
     document.getElementById('closingCostsPaid').textContent = formatCurrency(closingCosts);
     document.getElementById('totalOwnershipCost').textContent = formatCurrency(totalOwnershipCost);
@@ -143,7 +154,7 @@ function calculate() {
         const annualPaydownRate = yearsOwned > 0 ? principalPaidDown / yearsOwned : 0;
         
         // Ongoing extra housing cost per year (using last year's values)
-        const ongoingExtraCost = (lastMonthlyPayment - lastMonthlyRent) * 12;
+        const ongoingExtraCost = (lastMonthlyPayment - lastMonthlyRent) * 12 - lastTaxRefund;
         
         // Project forward to find break-even
         let yearsToBreakEven = 0;
