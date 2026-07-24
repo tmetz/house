@@ -1,6 +1,6 @@
 let yearCount = 0;
 
-function addYear() {
+function addYear(presetValues = null) {
     yearCount++;
     const container = document.getElementById('yearsContainer');
     
@@ -27,7 +27,55 @@ function addYear() {
     `;
     
     container.appendChild(yearDiv);
+
+    if (presetValues) {
+        const paymentInput = yearDiv.querySelector(`input[id="payment-${yearCount}"]`);
+        const rentInput = yearDiv.querySelector(`input[id="rent-${yearCount}"]`);
+        const taxRefundInput = yearDiv.querySelector(`input[id="taxrefund-${yearCount}"]`);
+
+        paymentInput.value = presetValues.monthlyPayment;
+        rentInput.value = presetValues.monthlyRent;
+        taxRefundInput.value = presetValues.taxRefund;
+    }
+
     updateYearLabels();
+}
+
+function addYearRange() {
+    const yearsInput = document.getElementById('rangeYears');
+    const paymentInput = document.getElementById('rangePayment');
+    const rentInput = document.getElementById('rangeRent');
+    const taxRefundInput = document.getElementById('rangeTaxRefund');
+    const years = parseInt(yearsInput.value, 10);
+    const monthlyPayment = parseFloat(paymentInput.value);
+    const monthlyRent = parseFloat(rentInput.value);
+    const taxRefund = parseFloat(taxRefundInput.value);
+
+    if (!Number.isInteger(years) || years <= 0) {
+        alert('Please enter a valid number of years greater than 0.');
+        return;
+    }
+
+    if (years > 100) {
+        alert('Please enter 100 years or fewer per range.');
+        return;
+    }
+
+    const values = {
+        monthlyPayment: Number.isFinite(monthlyPayment) ? monthlyPayment : 0,
+        monthlyRent: Number.isFinite(monthlyRent) ? monthlyRent : 0,
+        taxRefund: Number.isFinite(taxRefund) ? taxRefund : 0
+    };
+
+    for (let i = 0; i < years; i++) {
+        addYear(values);
+    }
+
+    yearsInput.value = '';
+    paymentInput.value = '';
+    rentInput.value = '';
+    taxRefundInput.value = '';
+    yearsInput.focus();
 }
 
 function removeYear(id) {

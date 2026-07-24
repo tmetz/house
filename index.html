@@ -38,6 +38,27 @@
     <div class="section">
         <h2>Yearly Payments Comparison</h2>
         <p class="info-text">Add each year you've owned the house. Enter your monthly mortgage payment and what rent would have cost.</p>
+        <div class="range-controls">
+            <div class="form-group">
+                <label for="rangeYears">Number of Years</label>
+                <input type="number" id="rangeYears" placeholder="e.g., 5" min="1" step="1">
+            </div>
+            <div class="form-group">
+                <label for="rangePayment">Monthly Mortgage Payment ($)</label>
+                <input type="number" id="rangePayment" placeholder="e.g., 1800" min="0" step="10">
+            </div>
+            <div class="form-group">
+                <label for="rangeRent">Monthly Rent Alternative ($)</label>
+                <input type="number" id="rangeRent" placeholder="e.g., 1500" min="0" step="10">
+            </div>
+            <div class="form-group">
+                <label for="rangeTaxRefund">Tax Refund from Homeownership ($)</label>
+                <input type="number" id="rangeTaxRefund" placeholder="e.g., 2000" min="0" step="100">
+            </div>
+        </div>
+        <div class="button-row">
+            <button class="btn btn-secondary" onclick="addYearRange()">+ Add Range</button>
+        </div>
         
         <div id="yearsContainer">
             <!-- Year sections will be added here -->
