@@ -1,47 +1,7 @@
-let yearCount = 0;
+let ranges = [];
+let rangeIdCounter = 0;
 
-function addYear(presetValues = null) {
-    yearCount++;
-    const container = document.getElementById('yearsContainer');
-    
-    const yearDiv = document.createElement('div');
-    yearDiv.className = 'year-section';
-    yearDiv.id = `year-${yearCount}`;
-    yearDiv.innerHTML = `
-        <button class="remove-year-btn" onclick="removeYear(${yearCount})" title="Remove year">&times;</button>
-        <h3>Year ${yearCount}</h3>
-        <div class="year-inputs">
-            <div class="form-group">
-                <label for="payment-${yearCount}">Monthly Mortgage Payment ($)</label>
-                <input type="number" id="payment-${yearCount}" placeholder="e.g., 1800" min="0" step="10">
-            </div>
-            <div class="form-group">
-                <label for="rent-${yearCount}">Monthly Rent Alternative ($)</label>
-                <input type="number" id="rent-${yearCount}" placeholder="e.g., 1500" min="0" step="10">
-            </div>
-            <div class="form-group">
-                <label for="taxrefund-${yearCount}">Tax Refund from Homeownership ($)</label>
-                <input type="number" id="taxrefund-${yearCount}" placeholder="e.g., 2000" min="0" step="100">
-            </div>
-        </div>
-    `;
-    
-    container.appendChild(yearDiv);
-
-    if (presetValues) {
-        const paymentInput = yearDiv.querySelector(`input[id="payment-${yearCount}"]`);
-        const rentInput = yearDiv.querySelector(`input[id="rent-${yearCount}"]`);
-        const taxRefundInput = yearDiv.querySelector(`input[id="taxrefund-${yearCount}"]`);
-
-        paymentInput.value = presetValues.monthlyPayment;
-        rentInput.value = presetValues.monthlyRent;
-        taxRefundInput.value = presetValues.taxRefund;
-    }
-
-    updateYearLabels();
-}
-
-function addYearRange() {
+function addRange() {
     const yearsInput = document.getElementById('rangeYears');
     const paymentInput = document.getElementById('rangePayment');
     const rentInput = document.getElementById('rangeRent');
@@ -61,15 +21,16 @@ function addYearRange() {
         return;
     }
 
-    const values = {
+    rangeIdCounter++;
+    ranges.push({
+        id: rangeIdCounter,
+        years: years,
         monthlyPayment: Number.isFinite(monthlyPayment) ? monthlyPayment : 0,
         monthlyRent: Number.isFinite(monthlyRent) ? monthlyRent : 0,
         taxRefund: Number.isFinite(taxRefund) ? taxRefund : 0
-    };
+    });
 
-    for (let i = 0; i < years; i++) {
-        addYear(values);
-    }
+    renderRanges();
 
     yearsInput.value = '';
     paymentInput.value = '';
@@ -78,19 +39,29 @@ function addYearRange() {
     yearsInput.focus();
 }
 
-function removeYear(id) {
-    const yearDiv = document.getElementById(`year-${id}`);
-    if (yearDiv) {
-        yearDiv.remove();
-        updateYearLabels();
-    }
+function removeRange(id) {
+    ranges = ranges.filter(r => r.id !== id);
+    renderRanges();
 }
 
-function updateYearLabels() {
-    const yearSections = document.querySelectorAll('#yearsContainer .year-section');
-    yearSections.forEach((section, index) => {
-        const h3 = section.querySelector('h3');
-        h3.textContent = `Year ${index + 1}`;
+function renderRanges() {
+    const container = document.getElementById('rangesContainer');
+    container.innerHTML = '';
+
+    ranges.forEach(range => {
+        const row = document.createElement('div');
+        row.className = 'range-row';
+        const yearLabel = range.years === 1 ? '1 year' : `${range.years} years`;
+        row.innerHTML = `
+            <span class="range-summary">
+                <strong>${yearLabel}</strong> &mdash;
+                $${range.monthlyPayment.toLocaleString()}/mo mortgage,
+                $${range.monthlyRent.toLocaleString()}/mo rent,
+                $${range.taxRefund.toLocaleString()} tax refund/yr
+            </span>
+            <button class="remove-range-btn" onclick="removeRange(${range.id})" title="Remove">&times;</button>
+        `;
+        container.appendChild(row);
     });
 }
 
@@ -111,8 +82,7 @@ function calculate() {
     const currentValue = parseFloat(document.getElementById('currentValue').value) || 0;
     const appreciationRate = (parseFloat(document.getElementById('appreciation').value) || 0) / 100;
 
-    // Calculate yearly totals
-    const yearSections = document.querySelectorAll('#yearsContainer .year-section');
+    // Calculate yearly totals from ranges
     let totalMortgagePayments = 0;
     let totalRentPayments = 0;
     let totalTaxRefunds = 0;
@@ -120,29 +90,20 @@ function calculate() {
     let lastMonthlyPayment = 0;
     let lastMonthlyRent = 0;
     let lastTaxRefund = 0;
+    let yearsOwned = 0;
 
-    yearSections.forEach((section) => {
-        const paymentInput = section.querySelector('input[id^="payment-"]');
-        const rentInput = section.querySelector('input[id^="rent-"]');
-        const taxRefundInput = section.querySelector('input[id^="taxrefund-"]');
-        
-        const monthlyPayment = parseFloat(paymentInput.value) || 0;
-        const monthlyRent = parseFloat(rentInput.value) || 0;
-        const taxRefund = parseFloat(taxRefundInput.value) || 0;
-        
-        totalMortgagePayments += monthlyPayment * 12;
-        totalRentPayments += monthlyRent * 12;
-        totalTaxRefunds += taxRefund;
-        // Extra cost is what you paid above what rent would have been, minus tax benefits
-        extraHousingCost += (monthlyPayment - monthlyRent) * 12 - taxRefund;
-        
-        // Track last year's values for projection
-        lastMonthlyPayment = monthlyPayment;
-        lastMonthlyRent = monthlyRent;
-        lastTaxRefund = taxRefund;
+    ranges.forEach(range => {
+        totalMortgagePayments += range.monthlyPayment * 12 * range.years;
+        totalRentPayments += range.monthlyRent * 12 * range.years;
+        totalTaxRefunds += range.taxRefund * range.years;
+        extraHousingCost += ((range.monthlyPayment - range.monthlyRent) * 12 - range.taxRefund) * range.years;
+        yearsOwned += range.years;
+
+        // Track last range's values for projection
+        lastMonthlyPayment = range.monthlyPayment;
+        lastMonthlyRent = range.monthlyRent;
+        lastTaxRefund = range.taxRefund;
     });
-    
-    const yearsOwned = yearSections.length;
 
     // Calculate selling costs (10% of sale price)
     const sellingCosts = currentValue * 0.10;
@@ -266,7 +227,4 @@ function calculate() {
     resultDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-// Add first year by default
-document.addEventListener('DOMContentLoaded', function() {
-    addYear();
-});
+
