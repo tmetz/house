@@ -1,5 +1,6 @@
 let ranges = [];
 let rangeIdCounter = 0;
+let editingRangeId = null;
 
 function addRange() {
     const yearsInput = document.getElementById('rangeYears');
@@ -21,14 +22,24 @@ function addRange() {
         return;
     }
 
-    rangeIdCounter++;
-    ranges.push({
-        id: rangeIdCounter,
+    const values = {
         years: years,
         monthlyPayment: Number.isFinite(monthlyPayment) ? monthlyPayment : 0,
         monthlyRent: Number.isFinite(monthlyRent) ? monthlyRent : 0,
         taxRefund: Number.isFinite(taxRefund) ? taxRefund : 0
-    });
+    };
+
+    if (editingRangeId !== null) {
+        const index = ranges.findIndex(r => r.id === editingRangeId);
+        if (index !== -1) {
+            ranges[index] = { ...ranges[index], ...values };
+        }
+        editingRangeId = null;
+        document.getElementById('addRangeBtn').textContent = '+ Add';
+    } else {
+        rangeIdCounter++;
+        ranges.push({ id: rangeIdCounter, ...values });
+    }
 
     renderRanges();
 
@@ -41,7 +52,33 @@ function addRange() {
 
 function removeRange(id) {
     ranges = ranges.filter(r => r.id !== id);
+    if (editingRangeId === id) {
+        cancelEdit();
+    }
     renderRanges();
+}
+
+function editRange(id) {
+    const range = ranges.find(r => r.id === id);
+    if (!range) return;
+
+    document.getElementById('rangeYears').value = range.years;
+    document.getElementById('rangePayment').value = range.monthlyPayment;
+    document.getElementById('rangeRent').value = range.monthlyRent;
+    document.getElementById('rangeTaxRefund').value = range.taxRefund;
+
+    editingRangeId = id;
+    document.getElementById('addRangeBtn').textContent = 'Save';
+    document.getElementById('rangeYears').focus();
+}
+
+function cancelEdit() {
+    editingRangeId = null;
+    document.getElementById('addRangeBtn').textContent = '+ Add';
+    document.getElementById('rangeYears').value = '';
+    document.getElementById('rangePayment').value = '';
+    document.getElementById('rangeRent').value = '';
+    document.getElementById('rangeTaxRefund').value = '';
 }
 
 function renderRanges() {
@@ -59,7 +96,10 @@ function renderRanges() {
                 $${range.monthlyRent.toLocaleString()}/mo rent,
                 $${range.taxRefund.toLocaleString()} tax refund/yr
             </span>
-            <button class="remove-range-btn" onclick="removeRange(${range.id})" title="Remove">&times;</button>
+            <div class="range-actions">
+                <button class="edit-range-btn" onclick="editRange(${range.id})" title="Edit">✎</button>
+                <button class="remove-range-btn" onclick="removeRange(${range.id})" title="Remove">&times;</button>
+            </div>
         `;
         container.appendChild(row);
     });

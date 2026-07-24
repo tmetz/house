@@ -73,6 +73,32 @@ input[type="number"]:focus {
     color: #333;
 }
 
+.range-actions {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+    margin-left: 10px;
+}
+
+.edit-range-btn {
+    background: #3498db;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 26px;
+    height: 26px;
+    cursor: pointer;
+    font-size: 14px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.edit-range-btn:hover {
+    background: #2980b9;
+}
+
 .remove-range-btn {
     background: #e74c3c;
     color: white;
@@ -87,7 +113,6 @@ input[type="number"]:focus {
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    margin-left: 10px;
 }
 
 .remove-range-btn:hover {
